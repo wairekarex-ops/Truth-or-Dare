@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Truth or Dare — Couples Edition</title>
+  <style>
+    :root{
+      --bg:#0f0f12;
+      --card:#111217;
+      --text:#f3f3f6;
+      --muted:#b7b7c3;
+      --accent-pink: #ff6b93;
+      --accent-purple: #8b5cf6;
+      --accent-red: #ff3b30;
+      --glass: rgba(255,255,255,0.04);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071018 0%, #0b0b0e 100%);color:var(--text)}
+    .app{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      box-sizing:border-box;
+    }
+    .container{
+      width:100%;
+      max-width:430px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:20px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.7);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:54px;height:54px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      font-size:22px;font-weight:700;
+      background:linear-gradient(135deg,var(--accent-pink),var(--accent-purple));
+      box-shadow:0 6px 18px rgba(139,92,246,0.18);
+    }
+    h1{font-size:18px;margin:0}
+    .subtitle{color:var(--muted);font-size:12px}
+    .mode-select{
+      margin-top:16px;
+      display:flex;
+      gap:8px;
+      justify-content:space-between;
+    }
+    .mode-btn{
+      flex:1;
+      padding:10px 12px;border-radius:10px;border:none;
+      background:var(--glass); color:var(--text);
+      font-weight:600;font-size:14px;cursor:pointer;
+      transition:all .18s ease;
+      outline: none;
+    }
+    .mode-btn.active{ box-shadow: 0 6px 18px rgba(0,0,0,0.5); transform:translateY(-3px); }
+    .mode-btn[data-mode="romantic"]{ background: linear-gradient(180deg, rgba(255,107,147,0.12), rgba(255,107,147,0.06)); }
+    .mode-btn[data-mode="flirty"]{ background: linear-gradient(180deg, rgba(139,92,246,0.12), rgba(139,92,246,0.06)); }
+    .mode-btn[data-mode="spicy"]{ background: linear-gradient(180deg, rgba(255,59,48,0.12), rgba(255,59,48,0.06)); }
+
+    .card{
+      margin-top:18px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;padding:18px;border:1px solid rgba(255,255,255,0.03);
+      text-align:center; min-height:160px; display:flex;flex-direction:column;align-items:center;justify-content:center;
+    }
+    .choice-row{ display:flex;gap:12px; margin-top:10px; }
+    .choice-btn{
+      padding:12px 18px;border-radius:999px;border:none;cursor:pointer;font-weight:700;
+      font-size:15px;background:rgba(255,255,255,0.03); color:var(--text);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.5);
+    }
+    .choice-btn.truth{ border:2px solid rgba(255,255,255,0.03); }
+    .choice-btn.dare{ border:2px solid rgba(255,255,255,0.04); }
+    .prompt{
+      font-size:16px; color:var(--text); max-width:100%; line-height:1.35;
+      padding:10px 14px; border-radius:10px;
+    }
+    .prompt.small{ font-size:14px; color:var(--muted) }
+    .controls{
+      margin-top:16px;display:flex;gap:10px;justify-content:center;
+    }
+    .control-btn{ padding:10px 12px;border-radius:10px;border:none;cursor:pointer;background:var(--glass);color:var(--text);font-weight:700 }
+    .footer{
+      margin-top:16px;color:var(--muted);font-size:13px;text-align:center;
+    }
+
+    /* Responsive */
+    @media (max-width:420px){
+      .container{ padding:16px; border-radius:14px }
+      .logo{ width:48px;height:48px;font-size:20px }
+    }
+
+    /* Age modal */
+    .overlay{
+      position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(3,6,12,0.6);backdrop-filter: blur(3px);
+    }
+    .agebox{
+      background:linear-gradient(180deg,#0b0b0f,#0a0a0d);
+      padding:20px;border-radius:12px;width:92%;max-width:420px;border:1px solid rgba(255,255,255,0.04);
+      text-align:center;
+    }
+    .agebox h2{margin:0 0 8px 0}
+    .agebox p{color:var(--muted);font-size:14px;margin:0 0 12px}
+    .age-actions{display:flex;gap:8px;justify-content:center}
+    .btn-secondary{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);cursor:pointer}
+    .btn-primary{padding:10px 12px;border-radius:10px;border:none;background:linear-gradient(90deg,var(--accent-pink),var(--accent-red));color:white;font-weight:700;cursor:pointer}
+    .tag{font-size:11px;color:var(--muted);background:rgba(255,255,255,0.02);padding:6px 8px;border-radius:999px;display:inline-block;margin-top:10px}
+
+    /* subtle animation */
+    .fade-in{ animation:fadeIn .18s ease both; }
+    @keyframes fadeIn{ from { opacity:0; transform: translateY(6px);} to { opacity:1; transform: translateY(0);} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="container fade-in" role="application" aria-label="Truth or Dare for Couples">
+      <header>
+        <div class="brand" aria-hidden>
+          <div class="logo">T&D</div>
+          <div>
+            <h1>Truth or Dare</h1>
+            <div class="subtitle">Couples Edition — Choose your vibe</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="tag" id="currentModeTag">Mode: Romantic</div>
+        </div>
+      </header>
+
+      <div class="mode-select" role="tablist" aria-label="Modes">
+        <button class="mode-btn active" data-mode="romantic" id="modeRom">💞 Romantic</button>
+        <button class="mode-btn" data-mode="flirty" id="modeFlirt">😏 Flirty</button>
+        <button class="mode-btn" data-mode="spicy" id="modeSpice">🔥 Spicy</button>
+      </div>
+
+      <div class="card" id="cardArea" aria-live="polite">
+        <div id="intro" class="prompt small">
+          Choose a mode and pick Truth or Dare to begin. Tap Skip or Next to change the prompt.
+        </div>
+
+        <div class="choice-row" style="margin-top:14px">
+          <button class="choice-btn truth" id="btnTruth">Truth</button>
+          <button class="choice-btn dare" id="btnDare">Dare</button>
+        </div>
+
+        <div class="controls">
+          <button class="control-btn" id="btnSkip">Skip</button>
+          <button class="control-btn" id="btnNext">Next</button>
+          <button class="control-btn" id="btnSwitch">Change Mode</button>
+        </div>
+
+        <div class="footer">
+          <small>Designed for consenting adults. Spicy mode is adult content (18+).</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Age gate modal (hidden until spicy requested) -->
+  <div id="ageOverlay" class="overlay" style="display:none" role="dialog" aria-modal="true">
+    <div class="agebox fade-in">
+      <h2>Adult Content — 18+ only</h2>
+      <p>Spicy mode contains mature content meant for consenting adults. By continuing you confirm you are 18 years or older.</p>
+      <div class="age-actions">
+        <button class="btn-secondary" id="ageNo">Cancel</button>
+        <button class="btn-primary" id="ageYes">I am 18+</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Content arrays (non-graphic adult content for "spicy") ----------
+    const romanticTruths = [
+      "What memory of us makes you smile the most?",
+      "What's something small I do that makes you feel loved?",
+      "When did you first realise you liked me?",
+      "What's a secret compliment you've never said aloud?",
+      "If we could go on a second honeymoon anywhere, where would it be?",
+      "Tell me one thing you'd like to be better at in our relationship.",
+      "What's your favourite thing about our life together?",
+      "Share one of your favourite moments we've had in the last year.",
+      "What's one thing I do that comforts you?",
+      "If you could relive one date with me, which would it be and why?"
+    ];
+
+    const romanticDares = [
+      "Give your partner a long, heartfelt compliment using specific details.",
+      "Slow-dance with your partner to a song you both love, right now.",
+      "Write a 3-line love note and read it aloud to your partner.",
+      "Share and act out your favourite memory of us together.",
+      "Gently hold your partner's face and tell them why you appreciate them.",
+      "Give your partner a 30-second forehead-to-forehead moment with no talking.",
+      "Trace a heart on your partner's hand and tell them one reason you love them.",
+      "Spend 60 seconds listing things you admire about your partner.",
+      "Give your partner a sincere thank-you for something they did this week.",
+      "Whisper a sweet future plan you have for the two of you."
+    ];
+
+    const flirtyTruths = [
+      "What's a playful thing you'd like me to do to surprise you?",
+      "What's the cheesiest pickup line that would still make you smile?",
+      "What's one outfit of mine you find irresistible?",
+      "When do you feel most attractive around me?",
+      "What's a flirty fantasy that's sweet, not intense?",
+      "Which of my quirks do you find adorable?",
+      "What's something flirty you want to try on our next date night?",
+      "What's the best non-sexual compliment I could give you?",
+      "Describe a playful scene you'd like us to experience together.",
+      "What's one small gesture that instantly turns you on (subtle)?"
+    ];
+
+    const flirtyDares = [
+      "Give your partner a playful 20-second kiss in a place they choose.",
+      "Send your partner a flirty compliment as if you were flirting for the first time.",
+      "Draw a silly, flirty doodle on your partner's arm with your finger.",
+      "Feed your partner a bite of something and flirt while they eat it.",
+      "Whisper a teasing secret into your partner's ear.",
+      "Pretend to be on a first date and flirt for one minute.",
+      "Write 'You are gorgeous' on their hand and show a smile.",
+      "Give your partner a playful shoulder massage for 30 seconds.",
+      "Do a quick, goofy runway walk for your partner.",
+      "Look into your partner's eyes for 20 seconds and smile flirtatiously."
+    ];
+
+    const spicyTruths = [
+      "What's one intimate thing you enjoy most about being close to me?",
+      "Describe a scenario with me that you'd find deeply romantic and sensual.",
+      "What's a subtle touch I do that you find most arousing?",
+      "Do you have a private fantasy about us you'd like to share (keep it concise)?",
+      "What's one boundary you have in intimate moments that you'd like respected?",
+      "When do you feel most desired by me?",
+      "What's something new you'd like us to explore together (consensual and safe)?",
+      "Tell me a time I surprised you in a way you loved intimately.",
+      "Is there a place in public where you'd like a flirty, private touch?",
+      "Share a soft, sensual memory of us together."
+    ];
+
+    const spicyDares = [
+      "Give your partner a slow, sensual kiss of their choosing (brief and consensual).",
+      "Whisper a seductive line to your partner and hold their gaze for 10 seconds.",
+      "Offer a 60-second private massage focusing on their comfort and consent.",
+      "Close your eyes and let your partner guide a gentle touch for 30 seconds.",
+      "Share a flirty secret about what you love most physically (keep it tasteful).",
+      "Slowly remove one non-essential accessory (e.g., hat, scarf) while maintaining eye contact.",
+      "Reveal a non-graphic intimate preference and explain why it appeals to you.",
+      "Perform a soft, romantic compliment followed by a gentle kiss on the cheek or neck.",
+      "Give a private, confident whisper about something you find attractive right now.",
+      "Demonstrate—through actions, not words—one way you’d like to be held."
+    ];
+
+    // Map categories
+    const content = {
+      romantic: { truth: romanticTruths, dare: romanticDares },
+      flirty: { truth: flirtyTruths, dare: flirtyDares },
+      spicy: { truth: spicyTruths, dare: spicyDares }
+    };
+
+    // State
+    let currentMode = 'romantic';
+    let lastPrompt = '';
+    let ageConfirmed = false;
+
+    // Elements
+    const modeButtons = document.querySelectorAll('.mode-btn');
+    const currentModeTag = document.getElementById('currentModeTag');
+    const btnTruth = document.getElementById('btnTruth');
+    const btnDare = document.getElementById('btnDare');
+    const btnSkip = document.getElementById('btnSkip');
+    const btnNext = document.getElementById('btnNext');
+    const btnSwitch = document.getElementById('btnSwitch');
+    const intro = document.getElementById('intro');
+
+    const ageOverlay = document.getElementById('ageOverlay');
+    const ageYes = document.getElementById('ageYes');
+    const ageNo = document.getElementById('ageNo');
+
+    // Helpers
+    function setMode(mode){
+      if(mode === 'spicy' && !ageConfirmed){
+        // show age modal
+        ageOverlay.style.display = 'flex';
+        return;
+      }
+      currentMode = mode;
+      // update UI
+      modeButtons.forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      currentModeTag.textContent = 'Mode: ' + (mode.charAt(0).toUpperCase() + mode.slice(1));
+      intro.className = 'prompt small';
+      intro.textContent = `Mode set to ${mode.charAt(0).toUpperCase() + mode.slice(1)}. Pick Truth or Dare to begin.`;
+      lastPrompt = '';
+    }
+
+    function getRandomPrompt(type){
+      const pool = content[currentMode][type];
+      if(!pool || pool.length === 0) return "No prompts available.";
+      // choose random but avoid immediate repeat
+      let attempt = 0;
+      let candidate = pool[Math.floor(Math.random()*pool.length)];
+      while(candidate === lastPrompt && attempt < 8){
+        candidate = pool[Math.floor(Math.random()*pool.length)];
+        attempt++;
+      }
+      lastPrompt = candidate;
+      return candidate;
+    }
+
+    function showPrompt(text){
+      intro.className = 'prompt fade-in';
+      intro.textContent = text;
+    }
+
+    // Event listeners
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    btnTruth.addEventListener('click', () => {
+      const p = getRandomPrompt('truth');
+      showPrompt("Truth: " + p);
+    });
+
+    btnDare.addEventListener('click', () => {
+      const p = getRandomPrompt('dare');
+      showPrompt("Dare: " + p);
+    });
+
+    btnSkip.addEventListener('click', () => {
+      // skipping just gets another prompt of same type if visible, else random truth
+      const visible = intro.textContent || '';
+      let type = 'truth';
+      if(visible.toLowerCase().startsWith('dare')) type = 'dare';
+      const p = getRandomPrompt(type);
+      showPrompt((type === 'truth' ? 'Truth: ' : 'Dare: ') + p);
+    });
+
+    btnNext.addEventListener('click', () => {
+      // clear card for next player's choice
+      intro.className = 'prompt small';
+      intro.textContent = 'Next player — choose Truth or Dare.';
+      lastPrompt = '';
+    });
+
+    btnSwitch.addEventListener('click', () => {
+      // cycle modes: romantic -> flirty -> spicy -> romantic
+      const order = ['romantic','flirty','spicy'];
+      const idx = order.indexOf(currentMode);
+      const next = order[(idx + 1) % order.length];
+      setMode(next);
+    });
+
+    // Age modal actions
+    ageYes.addEventListener('click', () => {
+      ageConfirmed = true;
+      ageOverlay.style.display = 'none';
+      setMode('spicy');
+    });
+    ageNo.addEventListener('click', () => {
+      ageOverlay.style.display = 'none';
+      // revert to romantic
+      setMode('romantic');
+    });
+
+    // Init
+    setMode('romantic');
+  </script>
+</body>
+</html>
